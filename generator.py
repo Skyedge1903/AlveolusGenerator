@@ -5,7 +5,7 @@ import math
 # Parameters
 radius = 26.8  # radius of the cylinder
 height = 297.5  # height of the cylinder
-nb_motifs_h = 62.475  # number of motifs in height
+nb_motifs_h = 10.2  # number of motifs in height
 nb_motifs_c = 34  # number of motifs around the cylinder
 shape_path = "motif_ok.stl"  # path to the STL file of the shape
 
@@ -18,11 +18,15 @@ shape_mesh.translate(np.array([radius - 1.5, 0, -height / 2 - shape_mesh.get_min
 # we calculate the angle between each motif repetition
 angle = (2 * math.pi) / nb_motifs_c
 # we calculate the number of iterations (we round up nb_motifs_h to the next integer)
-nb_iterations = math.ceil(nb_motifs_h)
+nb_iterations = math.ceil(nb_motifs_h) - 1 if nb_motifs_h % 1 != 0 else nb_motifs_h
+# z size of the shape
+z = shape_mesh.get_max_bound()[2] - shape_mesh.get_min_bound()[2]
 # we calculate the translation between each circular motif repetition
-translation_z = 4.6743  # TODO: calculate this value
+mod = nb_motifs_h % 1 if nb_motifs_h % 1 != 0 else 1
+translation_z = (height - mod * z) / (nb_motifs_h // 1 - 1)
 
-for _ in range(nb_iterations):
+for u in range(nb_iterations - 1):
+    print(u)
     # the shape is added to the cylinder n times by turning it 2pi/n
     for i in range(nb_motifs_c):
         shape_mesh.rotate(
@@ -32,7 +36,7 @@ for _ in range(nb_iterations):
 
     shape_mesh.rotate(R=np.array(
         [[math.cos(angle / 2), -math.sin(angle / 2), 0], [math.sin(angle / 2), math.cos(angle / 2), 0], [0, 0, 1]]),
-                      center=np.array([0, 0, 0]))
+        center=np.array([0, 0, 0]))
     shape_mesh.translate(np.array([0, 0, translation_z]))
     # we start again at 4.6743 mm above
     for i in range(nb_motifs_c):
